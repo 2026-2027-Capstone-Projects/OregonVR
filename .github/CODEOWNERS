@@ -1,0 +1,6 @@
+# Changes that are expensive to undo (project settings, packages, CI and
+# deployment) request a review from the Quality Owner. See docs/risks.md §4.
+/ProjectSettings/       @Brydentak
+/Packages/              @Brydentak
+/.github/workflows/     @Brydentak
+/.github/CODEOWNERS     @Brydentak
