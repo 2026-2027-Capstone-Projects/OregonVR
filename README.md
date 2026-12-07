@@ -34,7 +34,7 @@ On macOS, Unity's menus (Window, Assets, …) are in the menu bar at the top of 
 
 ## Continuous Integration
 
-GitHub Actions (`.github/workflows/blank.yml`) runs the Unity EditMode tests on every pull request to `main`, then builds a Windows player. A pull request cannot merge unless the **Unity Edit Mode Tests** check passes.
+GitHub Actions (`.github/workflows/blank.yml`) runs the Unity EditMode tests on every pull request to `main`, then builds an Android APK for the Meta Quest (downloadable from the run's **Artifacts**). A pull request cannot merge unless the **Unity Edit Mode Tests** check passes.
 
 ## Repository Layout
 
