@@ -6,7 +6,7 @@ Capstone Project 40, Oregon State University. Partner: Dr. Raffaele De Amicis.
 
 ## Quickstart (from a clean clone)
 
-**Current state:** the repository contains a Unity starter scene (`GetStarted_Scene`), one script (`ModelClickListener`), and two automated tests. The garden scene and splat assets are not in the repository yet.
+**Current state:** the repository contains a Unity starter scene (`GetStarted_Scene`), one script (`ModelClickListener`), a garden prototype (`Assets/SwathiPrototype/`: terrain, plant identification, day/night cycle), and six automated tests. The splat assets are not in the repository yet.
 
 ### Prerequisites
 
@@ -23,7 +23,7 @@ Capstone Project 40, Oregon State University. Partner: Dr. Raffaele De Amicis.
 2. Open Unity Hub → **Add** → **Add project from disk** → select the `OregonVR` folder.
 3. Open the project with Unity **6000.6.6f1**. The first import takes a few minutes. (A one-time "URP Global Settings Asset has been created" warning is normal.)
 4. In the Project window, open `Assets/Scenes/GetStarted_Scene.unity` and press **Play**. The scene runs with no red errors in the Console.
-5. Run the tests: **Window → General → Test Runner → EditMode → Run All**. Both tests (`BasicPlayModeTest`, `ModelClickListener_LogsMessage`) pass.
+5. Run the tests: **Window → General → Test Runner → EditMode → Run All**. All six tests pass (`TestCI`, `DayNightCycleTests`, `TreeInteractionTests`).
 
 On macOS, Unity's menus (Window, Assets, …) are in the menu bar at the top of the screen, not inside the editor window.
 
@@ -34,7 +34,7 @@ On macOS, Unity's menus (Window, Assets, …) are in the menu bar at the top of 
 
 ## Continuous Integration
 
-GitHub Actions (`.github/workflows/blank.yml`) runs the Unity EditMode tests on every pull request to `main`, then builds a Windows player. A pull request cannot merge unless the **Unity Edit Mode Tests** check passes.
+GitHub Actions (`.github/workflows/blank.yml`) runs the Unity EditMode tests on every pull request to `main`, then builds an Android APK for the Meta Quest (downloadable from the run's **Artifacts**). A pull request cannot merge unless the **Unity Edit Mode Tests** check passes.
 
 ## Repository Layout
 
@@ -42,7 +42,8 @@ GitHub Actions (`.github/workflows/blank.yml`) runs the Unity EditMode tests on 
 |---|---|
 | `Assets/Scenes/` | Unity scenes |
 | `Assets/Scripts/` | Runtime C# scripts (`OregonVR.Runtime` assembly) |
-| `Assets/Tests/PlayMode/` | Automated tests (`OregonVR.PlayModeTests` assembly) |
+| `Assets/Tests/EditMode/` | Automated tests (`OregonVR.EditModeTests` assembly) |
+| `Assets/SwathiPrototype/` | Garden prototype scripts and scene (`OregonVR.SwathiPrototype` assembly) |
 | `Assets/Models/` | 3D models and reconstructed assets |
 | `docs/` | Requirements, design, and risk register |
 

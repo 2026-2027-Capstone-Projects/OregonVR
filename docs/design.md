@@ -29,7 +29,7 @@ The Unity project and basic interaction scripts currently exist. The reconstruct
 | Unity Environment | Garden scenes, terrain, lighting, day/night cycle | Prototype in `Assets/SwathiPrototype/` (PR #5); not yet combined |
 | 3D Reconstruction | Converts captured imagery into garden models | Under evaluation |
 | VR Controls | Movement, head tracking, and object selection | Planned; no XR packages yet |
-| Plant Interaction | Detects user selection of vegetation | Click prototypes: `ModelClickListener`, `click tree.cs` |
+| Plant Interaction | Detects user selection of vegetation | Click prototypes: `ModelClickListener`, `TreeInteraction` (`Assets/SwathiPrototype/`) |
 | Plant Information | Displays information about selected plants | Planned |
 | Testing and CI | Runs automated tests and builds | Implemented |
 
@@ -71,10 +71,14 @@ Plant information will be associated with vegetation objects in the Unity enviro
 
 The project uses Unity Test Framework and GitHub Actions with GameCI.
 
-Current tests (run in EditMode, since the test assembly is Editor-only) are located in `Assets/Tests/PlayMode/OregonVR.PlayModeTests.cs` and include:
+Current tests run in EditMode (the test assembly `OregonVR.EditModeTests` is Editor-only) and live in `Assets/Tests/EditMode/`:
 
 - `BasicPlayModeTest`: Verifies that Unity can create a GameObject.
 - `ModelClickListener_LogsMessage`: Verifies that `HandleClick()` logs `"User click"`.
+- `DayNightCycleTests.IsDay_TrueAtNoon_FalseAtMidnight`, `DayNightCycleTests.Toggle_SwitchesBetweenDayAndNight`: the day/night switch.
+- `TreeInteractionTests.OpenCard_CountsEachSpeciesOnce`, `TreeInteractionTests.ToggleCard_OpensThenCloses_AndOnlyOneCardIsOpen`: plant selection and the species-found counter.
+
+The prototype scripts are in their own assembly (`OregonVR.SwathiPrototype`) so the tests can reference them. Input uses the Input System package only (Player Settings → Active Input Handling).
 
 The CI workflow is located at `.github/workflows/blank.yml`. It is configured to run tests and produce build artifacts. PR #2 (`test/ci-red`) deliberately broke `HandleClick()`, and CI failed as expected.
 
@@ -84,7 +88,7 @@ The CI workflow is located at `.github/workflows/blank.yml`. It is configured to
 
 **Walking skeleton:** one garden scene containing one decimated Gaussian splat plant (≤80,000 Gaussians), viewable and navigable on the Quest. Pipeline: Scaniverse capture → splat-transform decimation → Unity Gaussian Splatting package → Android build → GitHub Release.
 
-**Current state (Dec 6, 2026):** not yet deployed. Integrating Gaussian Splatting in Unity took longer than planned: raw captures (630k–660k Gaussians, 200–370 MB each; docs/splat-captures.md) exceed the Quest budget and must be decimated first, and the splat package is not yet in the project. A Unity garden prototype (terrain, tree selection, day/night cycle) is in `Assets/SwathiPrototype/` (PR #5); it has not been combined with the main scene or tested on a headset. CI builds a Windows player and runs the tests; there is no Android build or release yet. Deployment is tracked in issue #6 (owner: Bryden Takayama, due Jan 15, 2027).
+**Current state (Dec 6, 2026):** not yet deployed. Integrating Gaussian Splatting in Unity took longer than planned: raw captures (630k–660k Gaussians, 200–370 MB each; docs/splat-captures.md) exceed the Quest budget and must be decimated first, and the splat package is not yet in the project. A Unity garden prototype (terrain, tree selection, day/night cycle) is in `Assets/SwathiPrototype/` (PR #5); it has not been combined with the main scene or tested on a headset. CI runs the tests and builds an Android APK (`OregonVR-Android-APK` artifact) on every pull request; it has not been installed on a headset and there is no GitHub Release yet. Deployment is tracked in issue #6 (owner: Bryden Takayama, due Jan 15, 2027).
 
 **Release and rollback:** each release is a tagged GitHub Release built from `main`. If a release is broken, testers reinstall the previous release's APK, and the fix lands on `main` through a reverted or corrected pull request.
 

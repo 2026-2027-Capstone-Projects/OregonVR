@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace OregonVR.SwathiPrototype
 {
@@ -27,7 +30,7 @@ namespace OregonVR.SwathiPrototype
 
         // Clears progress each time you press Play
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics()
+        public static void ResetStatics()
         {
             discovered.Clear();
             totalSpecies = 0;
@@ -74,18 +77,51 @@ namespace OregonVR.SwathiPrototype
             }
 
             // click the tree to open its card (click again to close)
-            if (lookingAtTree && Input.GetMouseButtonDown(0))
-            {
-                if (openCard == this) openCard = null;
-                else OpenCard();
-            }
+            if (lookingAtTree && ClickPressed())
+                ToggleCard();
 
             // esc closes the card
-            if (openCard == this && Input.GetKeyDown(KeyCode.Escape))
-                openCard = null;
+            if (openCard == this && EscapePressed())
+                CloseCard();
         }
 
-        void OpenCard()
+        // The project uses the Input System package only (Player Settings ->
+        // Active Input Handling), where the legacy Input class throws.
+        static bool ClickPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+#else
+            return Input.GetMouseButtonDown(0);
+#endif
+        }
+
+        static bool EscapePressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.Escape);
+#endif
+        }
+
+        // ---- Selection state (public so tests and a future VR selector can drive it) ----
+        public bool IsCardOpen => openCard == this;
+        public bool LastSelectionWasNew => wasNew;
+        public static int DiscoveredCount => discovered.Count;
+
+        public void ToggleCard()
+        {
+            if (openCard == this) CloseCard();
+            else OpenCard();
+        }
+
+        public void CloseCard()
+        {
+            if (openCard == this) openCard = null;
+        }
+
+        public void OpenCard()
         {
             // Add() returns true only the first time this species is found
             wasNew = discovered.Add(plantId);
