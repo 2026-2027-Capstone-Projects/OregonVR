@@ -16,7 +16,8 @@ If this file and one of those documents disagree, the document wins; flag the co
 
 - Unity **6000.6.6f1**, C#, Universal Render Pipeline.
 - Repository: https://github.com/2026-2027-Capstone-Projects/OregonVR
-- Runtime code goes in `Assets/Scripts/` (assembly `OregonVR.Runtime`). Tests go in `Assets/Tests/PlayMode/` (assembly `OregonVR.PlayModeTests`).
+- Runtime code goes in `Assets/Scripts/` (assembly `OregonVR.Runtime`). Tests go in `Assets/Tests/EditMode/` (assembly `OregonVR.EditModeTests`).
+- The project uses the **Input System package only** (Player Settings → Active Input Handling); the legacy `Input` class throws at runtime. Use `UnityEngine.InputSystem`.
 - Run tests: Unity **Test Runner → EditMode → Run All**. CI runs the same tests on every pull request.
 
 ## Conventions

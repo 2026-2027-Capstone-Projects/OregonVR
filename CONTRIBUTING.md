@@ -41,7 +41,7 @@ Write readable, consistent, and maintainable code. The team will document the ch
 
 ## Testing
 
-Tests use the Unity Test Framework (NUnit) and live in Assets/Tests/PlayMode/. Run them in Unity with Window → General → Test Runner → EditMode → Run All. Every bug fix or new behavior should add or update a test, and all tests must pass before a pull request is opened.
+Tests use the Unity Test Framework (NUnit) and live in `Assets/Tests/EditMode/`. Run them in Unity with Window → General → Test Runner → EditMode → Run All. Every bug fix or new behavior should add or update a test, and all tests must pass before a pull request is opened.
 
 ## Definition of Done
 

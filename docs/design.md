@@ -29,7 +29,7 @@ The Unity project and basic interaction scripts currently exist. The reconstruct
 | Unity Environment | Garden scenes, terrain, lighting, day/night cycle | Prototype in `Assets/SwathiPrototype/` (PR #5); not yet combined |
 | 3D Reconstruction | Converts captured imagery into garden models | Under evaluation |
 | VR Controls | Movement, head tracking, and object selection | Planned; no XR packages yet |
-| Plant Interaction | Detects user selection of vegetation | Click prototypes: `ModelClickListener`, `click tree.cs` |
+| Plant Interaction | Detects user selection of vegetation | Click prototypes: `ModelClickListener`, `TreeInteraction` (`Assets/SwathiPrototype/`) |
 | Plant Information | Displays information about selected plants | Planned |
 | Testing and CI | Runs automated tests and builds | Implemented |
 
@@ -71,10 +71,14 @@ Plant information will be associated with vegetation objects in the Unity enviro
 
 The project uses Unity Test Framework and GitHub Actions with GameCI.
 
-Current tests (run in EditMode, since the test assembly is Editor-only) are located in `Assets/Tests/PlayMode/OregonVR.PlayModeTests.cs` and include:
+Current tests run in EditMode (the test assembly `OregonVR.EditModeTests` is Editor-only) and live in `Assets/Tests/EditMode/`:
 
 - `BasicPlayModeTest`: Verifies that Unity can create a GameObject.
 - `ModelClickListener_LogsMessage`: Verifies that `HandleClick()` logs `"User click"`.
+- `DayNightCycleTests.IsDay_TrueAtNoon_FalseAtMidnight`, `DayNightCycleTests.Toggle_SwitchesBetweenDayAndNight`: the day/night switch.
+- `TreeInteractionTests.OpenCard_CountsEachSpeciesOnce`, `TreeInteractionTests.ToggleCard_OpensThenCloses_AndOnlyOneCardIsOpen`: plant selection and the species-found counter.
+
+The prototype scripts are in their own assembly (`OregonVR.SwathiPrototype`) so the tests can reference them. Input uses the Input System package only (Player Settings → Active Input Handling).
 
 The CI workflow is located at `.github/workflows/blank.yml`. It is configured to run tests and produce build artifacts. PR #2 (`test/ci-red`) deliberately broke `HandleClick()`, and CI failed as expected.
 
