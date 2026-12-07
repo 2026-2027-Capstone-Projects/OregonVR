@@ -90,7 +90,40 @@ jobs:
           restore-keys: |
             unity-build-${{ runner.os }}-
 
+      # Unity is intermittently killed (exit 137) about a second after the editor
+      # starts, before any project code compiles (about 3 in 8 runs, Dec 2026).
+      # Try once, print the kernel's memory log if it fails, then try once more.
+      # A real compile or build error fails both attempts, so the job still fails.
       - name: Build Unity project
+        id: build
+        continue-on-error: true
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 6000.6.6f1
+          targetPlatform: Android
+          androidExportType: androidPackage
+          # Unity 6 asks for 1 GB of shared memory at startup; the default
+          # container shm (~1 GB) left no headroom and the editor was killed (exit 137).
+          dockerShmSize: 4g
+
+      - name: Diagnose failed build (memory)
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "::group::Kernel OOM messages"
+          sudo dmesg -T | grep -iE 'oom|killed process|out of memory' | tail -n 30 || true
+          echo "::endgroup::"
+          free -h
+          swapon --show || true
+          df -h / /mnt || true
+          cat /proc/pressure/memory 2>/dev/null || true
+
+      - name: Build Unity project (retry)
+        if: steps.build.outcome == 'failure'
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
