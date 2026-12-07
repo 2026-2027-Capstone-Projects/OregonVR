@@ -65,3 +65,13 @@ GitHub Actions (`.github/workflows/blank.yml`) runs the Unity EditMode tests on 
 ## Team
 
 Swathi Pappoppula · Shreya Suresh · Bryden Takayama
+
+## Prototype: Swathi's garden test scene (`Assets/SwathiPrototype/`)
+
+A terrain-based garden test with a click-to-select tree script and a day/night cycle. Not yet tested on a VR headset. To see it fully, import these first (not committed: store licenses and file size):
+
+- **Easy Peasy First Person Controller** (Unity Asset Store, free)
+- **Terrain Demo Scene (URP)** (Unity Asset Store, free)
+- Tree models `jacaranda_tree_1k.fbx` and `tree_small_02_1k.fbx` (over GitHub's file size limit; kept in the team Drive), placed in `Assets/SwathiPrototype/`
+
+Without them the scene opens, but with pink materials and missing-script warnings.
