@@ -56,11 +56,27 @@ jobs:
           if-no-files-found: warn
 
   build:
-    name: Unity Windows Build
+    name: Unity Android Build
     runs-on: ubuntu-latest
     needs: test
 
     steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: false
+          swap-storage: false
+
+      - name: Add swap memory
+        uses: pierotofy/set-swap-space@master
+        with:
+          swap-size-gb: 10
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -83,11 +99,15 @@ jobs:
         with:
           projectPath: .
           unityVersion: 6000.6.6f1
-          targetPlatform: StandaloneWindows64
+          targetPlatform: Android
+          androidExportType: androidPackage
+          # Unity 6 asks for 1 GB of shared memory at startup; the default
+          # container shm (~1 GB) left no headroom and the editor was killed (exit 137).
+          dockerShmSize: 4g
 
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
-          name: OregonVR-Windows-Build
+          name: OregonVR-Android-APK
           path: build/
           if-no-files-found: error
