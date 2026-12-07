@@ -3,10 +3,10 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
+#endif
 
 namespace OregonVR.SwathiPrototype
 {
-    #endif
 
     /// <summary>
     /// Day/night switch + optional automatic cycle (URP).

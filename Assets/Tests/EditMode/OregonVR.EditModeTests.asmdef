@@ -1,10 +1,11 @@
 {
-    "name": "OregonVR.PlayModeTests",
+    "name": "OregonVR.EditModeTests",
     "rootNamespace": "",
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "OregonVR.Runtime"
+        "OregonVR.Runtime",
+        "OregonVR.SwathiPrototype"
     ],
     "includePlatforms": [
         "Editor"
