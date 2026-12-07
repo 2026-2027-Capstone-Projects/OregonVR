@@ -78,7 +78,7 @@ Pull requests must describe the changes, reference the related task when applica
 
 ## CI/CD
 
-GitHub Actions (.github/workflows/blank.yml) runs on every pull request to main: the Unity Edit Mode Tests job runs all tests, then a Windows build is produced. The test check is required before merging. If it fails, open the PR’s Checks → Details link and read the first failing step in the log.
+GitHub Actions (.github/workflows/blank.yml) runs on every pull request to main: the Unity Edit Mode Tests job runs all tests, then an Android (Meta Quest) APK is built and uploaded as a run artifact. The test check is required before merging. If it fails, open the PR’s Checks → Details link and read the first failing step in the log.
 
 ## Security & Secrets
 
