@@ -2,43 +2,56 @@
 
 This is the project's **only** risk register. It covers business, technical, and team risks for Oregon Garden VR, plus every external prerequisite the project is waiting on. The Project Manager (Shreya Suresh) reviews and updates it at the end of every sprint.
 
+**Last updated:** Dec 6, 2026 (Repo Checkpoint 2). **Changes since Checkpoint 1:** R1, R2, R4, R6 updated with measured data and the Quest target; R11–R18 added; prerequisites updated with real dates (P3 done; P6 added); Safety Net rewritten to describe only what is in place today.
+
 ## 1. Ranking
 
-Risks are ranked by likelihood × impact on the Fall Week 10 walking skeleton:
+Risks are ranked by likelihood × impact on the walking skeleton and the end-of-year delivery:
 
 - **High** – could delay development significantly, block a core feature, or threaten a milestone.
 - **Medium** – could cause noticeable delay or force an implementation change.
 - **Low** – limited impact; can be handled without major changes.
 
+Within each level, risks are listed in priority order (most urgent first).
+
 ## 2. Risks (ranked, highest first)
 
 | ID | Rank | Category | Risk | Owner | Mitigation | Status |
 |---|---|---|---|---|---|---|
-| R1 | High | Technical | Gaussian Splatting assets may not render at a stable VR frame rate. | Swathi Pappoppula | Test one splat asset on the target headset early; keep a mesh-based fallback for vegetation. | Open |
-| R2 | High | External | The team does not yet have confirmed access to a VR headset for development and testing. | Shreya Suresh | Request a headset through the partner (P2); use Unity's XR Device Simulator until one is available. | Open |
-| R3 | High | Technical | Unity, XR packages, and the chosen splatting plugin may be incompatible with each other. | Bryden Takayama | Pin Unity 6000.6.6f1 and package versions; trial the plugin on a separate branch before adopting it. | Open |
-| R4 | High | Business | The production target (distribution channel and target hardware) has not been agreed with the partner, so the Week 10 deployment could miss its target. | Shreya Suresh | Get written agreement from Dr. De Amicis (P1). | Open |
-| R5 | Medium | Technical | CI depends on a Unity license account; if its credentials expire or change, CI stops running tests. | Bryden Takayama | Use a dedicated CI Unity account without 2FA (P5); document how to refresh the license secret. | Open |
-| R6 | Medium | Technical | Large reconstructed assets may bloat the repository and slow load times. | Bryden Takayama | Track large binaries (.fbx, .ply, .splat, .exr) with Git LFS; set a per-asset size budget. | Open |
-| R7 | Medium | External | Garden access or recording permissions may limit image and video capture. | Shreya Suresh | Ask the Oregon Garden for recording permission (P3) before scheduling capture trips. | Open |
+| R15 | High | Technical | The walking skeleton missed its Fall Week 10 deployment: Gaussian Splatting integration in Unity (decimation to the Quest budget, package setup) took longer than planned, and nothing has been tested on a VR headset. | Bryden Takayama | Decimate one plant to ≤80k Gaussians first; use the XR Device Simulator until a headset is available (P2). Tracked in issue #6, due Jan 15, 2027. | Open |
+| R1 | High | Technical | Gaussian Splatting assets may not render at a stable VR frame rate. Measured: our first two captures are 630,000 and 660,000 Gaussians (docs/splat-captures.md), above the ~400,000 whole-scene budget reported for Quest 3. | Swathi Pappoppula | Decimate each plant to ~80,000 Gaussians with splat-transform, archive full-density PLYs to re-decimate (RFC); measure with OVR Metrics Tool (RFC check 6). | Open |
+| R18 | High | Technical | The Windows build job is killed for running out of memory (exit 137) on GitHub-hosted runners, and the test job intermittently fails in setup when GameCI gets HTTP 403 from the GitHub API. | Bryden Takayama | Tests now pass on `main`; mark the Windows build non-blocking (it is not the ship target, issue #6) and pin the GameCI CLI version. | Open |
+| R2 | High | External | The team does not have confirmed access to a standalone Meta Quest for development and testing. | Shreya Suresh | Request a headset through the partner (P2); use Unity's XR Device Simulator until one is available. | Open |
+| R4 | High | Business | The production target (standalone Meta Quest APK via GitHub Releases, docs/design.md §5.2) has not been confirmed by the partner. | Shreya Suresh | Get written agreement from Dr. De Amicis (P1). | Open |
+| R11 | High | Technical | CI builds a Windows player, but the target device is a standalone Quest (Android), so CI does not verify the build that will ship. | Bryden Takayama | Add an Android build job to CI before the first release (issue #6). | Open |
+| R12 | High | Technical | RFC verification checks 1–6 (due Dec 2, 2026) have not run on a headset, so the capture pipeline is unproven. | Swathi Pappoppula | Run the checks once a headset is available (P2); keep the RFC at "pending verification" until then. | Open |
+| R3 | High | Technical | Unity, the XR packages, and the Gaussian Splatting package may be incompatible with each other. | Bryden Takayama | Pin Unity 6000.6.6f1 and package versions; trial new packages on a feature branch with CI before merging. | Open |
+| R17 | Medium | Technical | The Gaussian Splatting package is pulled from GitHub without a pinned version, so an upstream change could break the build without any change on our side. | Shreya Suresh | Pin the package URL to a release tag or commit hash in `Packages/manifest.json`. | Open |
+| R16 | Medium | Team | Unity work was built in separate local projects instead of pushed branches, so it was not reviewed or tested in CI until Dec 6. | Swathi Pappoppula | Push work in progress to a feature branch at least daily and open a draft PR (CONTRIBUTING.md). | Open |
+| R14 | Medium | Team | Before Dec 7, 2026, branch protection on `main` was not enforced (no team member had admin access), so several commits reached `main` without a pull request. | Swathi Pappoppula | Admin access granted; branch protection enabled on `main` (PR + 1 approval + passing tests, no bypass). | Mitigated |
+| R13 | Medium | Business | Scaniverse output is licensed for personal, non-commercial use; commercial use by the partner would need Niantic's Business Terms or a different tool. | Shreya Suresh | Ask the partner about intended use; 3D Splat App is the fallback tool (RFC). | Open |
+| R5 | Medium | Technical | CI depends on a Unity license account; if its credentials expire or change, CI stops running tests. | Bryden Takayama | Dedicated CI Unity account (P5); document how to refresh the license secret. | Open |
+| R6 | Medium | Technical | Large reconstructed assets may bloat the repository and slow load times (raw PLYs are 200–370 MB each). | Bryden Takayama | Raw PLYs are archived in the team Drive, not Git; only decimated assets under 50 MB are committed. | Mitigated |
 | R8 | Medium | Business | Requirements may change after partner review, requiring rework. | Shreya Suresh | Review requirements with the partner each sprint; record changes in docs/requirements.md. | Open |
-| R9 | Medium | Team | AI tools cannot be used on project code or garden data until the partner approves, which may slow development. | Swathi Pappoppula | Request approval (P4); follow the rules in AGENTS.md until then. | Open |
-| R10 | Low | Technical | Documentation may fall behind the code, making the project hard to hand off. | Swathi Pappoppula | Every PR that changes behavior updates the relevant doc (PR checklist). | Open |
+| R9 | Medium | Team | AI tools could not be used on project code or garden data until the partner approved. | Swathi Pappoppula | Approved by the partner (P4); follow the rules in AGENTS.md. | Mitigated |
+| R7 | Low | External | Garden access or recording permissions may limit image and video capture. | Shreya Suresh | Permission obtained (P3); schedule capture on calm days within permitted times. | Mitigated |
+| R10 | Low | Technical | Documentation may fall behind the code, making the project hard to hand off. | Swathi Pappoppula | Every PR that changes behavior updates the relevant doc; docs reviewed at each checkpoint. | Open |
 
 ## 3. External Prerequisites
 
 | ID | Prerequisite | Needed from | Requested by | Date requested | Status |
 |---|---|---|---|---|---|
-| P1 | Agreement on the production target (GitHub Releases build on the chosen headset) | Dr. Raffaele De Amicis (partner) | Shreya Suresh | Not yet requested; will ask by Nov 6, 2026 | Not Started |
-| P2 | Access to a VR headset for development and testing | Dr. Raffaele De Amicis / OSU lab | Shreya Suresh | Not yet requested; will ask by Nov 6, 2026 | Not Started|
-| P3 | Permission to photograph and record vegetation at the Oregon Garden | Oregon Garden staff | Shreya Suresh | Not yet requested; will ask by Nov 6, 2026 | Not Started|
-| P4 | Approval to use the team's Claude account on project code | Dr. Raffaele De Amicis (partner) | Swathi Pappoppula | Not yet requested; will ask by Nov 6, 2026 | Not Started |
+| P1 | Agreement on the production target (Quest APK via GitHub Releases) | Dr. Raffaele De Amicis (partner) | Shreya Suresh | Not yet requested | To request at next partner meeting, by Dec 11, 2026 |
+| P2 | Access to a Meta Quest for development and testing | Dr. Raffaele De Amicis / OSU lab | Shreya Suresh | Requested (exact date not recorded) | Awaiting reply |
+| P3 | Permission to photograph and record vegetation at the Oregon Garden | Oregon Garden staff | Shreya Suresh | Before Nov 5, 2026 | Done (captures taken Nov 5, 2026) |
+| P4 | Approval to use the team's Claude account on project code | Dr. Raffaele De Amicis (partner) | Swathi Pappoppula | Requested (exact date not recorded) | Approved |
 | P5 | Unity license account for running Unity in GitHub Actions | Unity (free Personal license) | Bryden Takayama | Nov 2, 2026 | Done |
+| P6 | Branch protection on `main` (repository admin access) | Course instructors (org owners) | Swathi Pappoppula | Dec 6, 2026 | Granted; protection enabled Dec 7, 2026 |
 
-## 4. Safety Net Plan
+## 4. Safety Net (as of Dec 6, 2026)
 
-**Review gates.** Branch protection on `main` requires a pull request with one approving review from a teammate and a passing CI check (Unity Edit Mode Tests). Changes to `ProjectSettings/`, `Packages/manifest.json`, `.github/workflows/`, or build settings also need review from the Quality Owner (Bryden Takayama). *Lands: Nov 3, 2026. Owner: Swathi Pappoppula.*
+**Review gates.** Every change reaches `main` through a pull request with one approving review from a teammate and a passing *Unity Edit Mode Tests* check, enforced by branch protection on `main` since Dec 7, 2026. `.github/CODEOWNERS` automatically requests the Quality Owner (Bryden Takayama) on changes to `ProjectSettings/`, `Packages/`, and `.github/workflows/`, the paths that are expensive to undo. Owner: Swathi Pappoppula.
 
-**Where changes are exercised before users see them.** Every PR runs the Unity tests in CI. Before a build is published, the team installs it on the team's test headset (or runs it in the XR Device Simulator until a headset is available) and walks through the main scene. *Lands: Nov 20, 2026. Owner: Bryden Takayama.*
+**Where changes are exercised before users see them.** CI runs the tests on every pull request and they pass on `main`; the Windows build job is unreliable (R18). Per-person prototypes live in separate `Assets/<Name>Prototype/` folders so they can be tried without changing the main scene. No headset is available yet, so on-device testing has not started (P2). Owner: Bryden Takayama.
 
-**Rollback.** A bad change on `main` is undone with `git revert` through a new pull request (never a force-push). Each published build is a tagged GitHub Release, so testers can reinstall the previous release if the newest one is broken. *Lands: Nov 27, 2026, with the first tagged release. Owner: Bryden Takayama.*
+**Rollback.** A bad change on `main` is undone with `git revert` through a new pull request; `main` is never force-pushed. Releases will be tagged GitHub Releases so testers can reinstall the previous build; no release exists yet (issue #6). Owner: Bryden Takayama.
