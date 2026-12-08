@@ -89,13 +89,17 @@ jobs:
         uses: actions/cache@v4
         with:
           path: Library
-          key: unity-build-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          # "android-v2": every build killed so far had restored the old
+          # unity-build-Linux-5c28bd... Library cache; start a fresh cache line.
+          key: unity-build-android-v2-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: |
-            unity-build-${{ runner.os }}-
+            unity-build-android-v2-${{ runner.os }}-
 
-      # Unity is intermittently killed (exit 137) about a second after the editor
-      # starts, before any project code compiles (about 3 in 8 runs, Dec 2026).
-      # Try once, print the kernel's memory log if it fails, then try once more.
+      # Unity has intermittently been killed (exit 137) during its first assembly
+      # load, before any project code compiles. The kernel logged no OOM event,
+      # and the kills followed a restored Library cache. If the first attempt
+      # fails, log memory state, reset the workspace (no Library cache, no files
+      # left by the first attempt) and build once more from a clean import.
       # A real compile or build error fails both attempts, so the job still fails.
       - name: Build Unity project
         id: build
@@ -114,7 +118,7 @@ jobs:
           # container shm (~1 GB) left no headroom and the editor was killed (exit 137).
           dockerShmSize: 4g
 
-      - name: Diagnose failed build (memory)
+      - name: Diagnose failed build and reset workspace
         if: steps.build.outcome == 'failure'
         run: |
           echo "::group::Kernel OOM messages"
@@ -124,6 +128,12 @@ jobs:
           swapon --show || true
           df -h / /mnt || true
           cat /proc/pressure/memory 2>/dev/null || true
+          # The first attempt leaves GameCI's build script in Assets/Editor/, and
+          # the builder refuses to version a dirty tree. Library is root-owned.
+          git checkout -- .
+          git clean -fd
+          sudo rm -rf Library build
+          git status --short
 
       - name: Build Unity project (retry)
         if: steps.build.outcome == 'failure'
