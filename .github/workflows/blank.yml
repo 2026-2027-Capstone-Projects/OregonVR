@@ -85,21 +85,14 @@ jobs:
         with:
           lfs: true
 
-      - name: Cache Unity Library
-        uses: actions/cache@v4
-        with:
-          path: Library
-          # "android-v2": every build killed so far had restored the old
-          # unity-build-Linux-5c28bd... Library cache; start a fresh cache line.
-          key: unity-build-android-v2-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: |
-            unity-build-android-v2-${{ runner.os }}-
+      # No Library cache for the build job. Every build that restored a Library
+      # saved by an earlier Android build was killed (exit 137) during Unity's
+      # first assembly load (4 of 5 on Dec 7-8, 2026); every build that started
+      # without one passed. A clean import costs a few minutes per build.
 
-      # Unity has intermittently been killed (exit 137) during its first assembly
-      # load, before any project code compiles. The kernel logged no OOM event,
-      # and the kills followed a restored Library cache. If the first attempt
-      # fails, log memory state, reset the workspace (no Library cache, no files
-      # left by the first attempt) and build once more from a clean import.
+      # If the first attempt still fails, log memory state, reset the workspace
+      # (files left by the first attempt, owned by root from the container) and
+      # build once more from a clean import.
       # A real compile or build error fails both attempts, so the job still fails.
       - name: Build Unity project
         id: build
@@ -130,9 +123,10 @@ jobs:
           cat /proc/pressure/memory 2>/dev/null || true
           # The first attempt leaves GameCI's build script in Assets/Editor/, and
           # the builder refuses to version a dirty tree. Library is root-owned.
+          sudo chown -R "$(id -u):$(id -g)" .
           git checkout -- .
           git clean -fd
-          sudo rm -rf Library build
+          rm -rf Library build
           git status --short
 
       - name: Build Unity project (retry)
