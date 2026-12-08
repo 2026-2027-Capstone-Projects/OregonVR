@@ -1,102 +1,125 @@
 # Contributing Guide
 
-This guide explains how to set up, develop, test, review, and release contributions to OregonVR.
+How to set up, check, branch, review, and land changes to OregonVR. Treat teammates respectfully, give constructive feedback, raise blockers early, and protect confidential project information (see AGENTS.md for what may never be shared with AI tools). Report conduct concerns to the Project Manager or the instructor.
 
-## Code of Conduct
+## 1. Development Setup
 
-Treat teammates respectfully, provide constructive feedback, communicate blockers early, and protect confidential project information. Report concerns to the Project Manager or instructor.
-
-## Getting Started
-
-Clone the repository:
+Requirements: Unity Hub, Unity Editor **6000.6.6f1** (exactly this version), Git, and an internet connection for the first import.
 
 ```bash
 git clone https://github.com/2026-2027-Capstone-Projects/OregonVR.git
-cd OregonVR
 ```
 
-Follow the setup instructions in `README.md`. The team will add the technology stack, dependencies, environment setup, and commands for running the application once they are established. Never commit passwords, API keys, or other secrets.
+Then follow the [README.md quickstart](README.md#quickstart-from-a-clean-clone): add the folder in Unity Hub, open it with 6000.6.6f1, and wait for the first import (Unity downloads the XR, glTFast and Gaussian Splatting packages). The prototype scenes need some assets that are not committed; README.md lists them per prototype.
 
-## Branching & Workflow
+Project settings that matter when writing code:
 
-Use `main` as the default branch. Create a descriptive branch for each task, such as `feature/navigation`, `fix/loading`, or `docs/setup`. Submit changes through a pull request rather than pushing directly to `main`. Rebase your own branch when needed to incorporate recent changes.
+- **Input:** the project uses the Input System package only. The legacy `Input` class throws at runtime; use `UnityEngine.InputSystem` (`Mouse.current`, `Keyboard.current`, or XR Interaction Toolkit events).
+- **Assemblies:** runtime code in `Assets/Scripts/` is `OregonVR.Runtime`; the desktop prototype is `OregonVR.SwathiPrototype`; tests are `OregonVR.EditModeTests`. Code that tests must reference has to be in an assembly with an `.asmdef`.
+- **Build target:** Android (Meta Quest). CI builds the APK on every pull request.
 
-## Issues & Planning
+## 2. Local Checks
 
-Track tasks and bugs in the team's GitHub Issues or project board. Each task should have a description, acceptance criteria, and an assigned owner. Communicate blockers early and update task status as work progresses.
+Run these before opening or updating a pull request. CI runs the same tests and they must pass before merging.
 
-## Commit Messages
+**Tests, in the editor:** Window → General → Test Runner → **EditMode** → **Run All**. All tests pass.
 
-Use clear commit messages that describe the change. Examples:
+**Tests, from the command line** (close the project in the Unity editor first; Unity refuses to open a project twice):
 
-- `feat: add VR navigation`
-- `fix: correct loading behavior`
-- `docs: update setup instructions`
+macOS:
 
-Reference the related issue when applicable.
+```bash
+"/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity" -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults Logs/test-results.xml -logFile -
+```
 
-## Code Style, Linting & Formatting
+Windows (PowerShell):
 
-Write readable, consistent, and maintainable code. The team will document the chosen formatter, linter, configuration files, and exact commands once the technology stack is established.
+```powershell
+& "C:\Program Files\Unity\Hub\Editor\6000.6.6f1\Editor\Unity.exe" -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults Logs\test-results.xml -logFile -
+```
 
-## Testing
+Exit code 0 means every test passed; the results are in `Logs/test-results.xml` (ignored by Git).
 
-Tests use the Unity Test Framework (NUnit) and live in `Assets/Tests/EditMode/`. Run them in Unity with Window → General → Test Runner → EditMode → Run All. Every bug fix or new behavior should add or update a test, and all tests must pass before a pull request is opened.
+**Before committing:**
 
-## Definition of Done
+```bash
+git status
+```
 
-A contribution is complete when it meets the task's requirements, relevant tests pass, at least one teammate reviews and approves it, documentation is updated, and required linting, security, and CI checks pass before merging.
+Check that every added, moved, or renamed asset has its `.meta` file, and that nothing from `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `build/`, or IDE folders is staged (`.gitignore` covers these). Files over 50 MB, including raw splat PLYs, never go in Git; they live in the team Drive.
 
-The team will track how each requirement is enforced. Since some tools are not yet set up, the following gates will be implemented during Sprint 2.
+There is no linter or formatter in the project yet. Follow the conventions in AGENTS.md (PascalCase public members, camelCase private fields, one MonoBehaviour per file named after the class).
 
-| Check | Enforcement | Owner | Target Sprint |
+## 3. Branches and Commits
+
+- `main` is the default branch and is protected: nobody pushes to it directly, and nobody force-pushes it.
+- Create one branch per task from an up-to-date `main`, named by type: `feature/<topic>`, `fix/<topic>`, `docs/<topic>`, `ci/<topic>`, `test/<topic>`.
+- Push work in progress to your branch at least daily, and open a draft pull request early so CI runs on it.
+- To bring in new `main`, use **Update branch** on the pull request or `git merge origin/main`. Do not rebase a branch someone else is also working on.
+- Commit messages use a type prefix and say what changed and why:
+
+  ```text
+  fix: read tree clicks through the Input System
+
+  Active Input Handling is Input System only, so the legacy Input
+  class threw every frame and plants could not be selected.
+  ```
+
+  Types: `feat`, `fix`, `docs`, `test`, `ci`, `chore`. Reference the issue (`#6`) when there is one.
+
+## 4. Pull Requests and Review
+
+- Every change reaches `main` through a pull request. Branch protection requires **one approving review from a teammate other than the author** and a passing **Unity Edit Mode Tests** check, and the branch must be up to date with `main`.
+- `.github/CODEOWNERS` requests review from the Quality Owner (Bryden Takayama) on changes to `ProjectSettings/`, `Packages/`, and `.github/workflows/`, the paths that are expensive to undo. These changes should wait for his review.
+- The pull request description says what changed, why, how it was tested, and how to roll it back.
+- Reviewers check correctness, tests, documentation, and security, and leave at least one specific comment or requested change when there is something to improve. Aim to review within two business days.
+- Merge with **Squash and merge**, so each pull request is one commit on `main` with a message that says what changed and why.
+- CI (`.github/workflows/blank.yml`) runs the tests, then builds the Android APK and uploads it as the `OregonVR-Android-APK` artifact. If a check fails, open **Checks → Details** on the pull request and read the first failing step. If the Android build was killed with exit 137 and retried, see docs/risks.md R18.
+
+## 5. Definition of Done
+
+A change is done when:
+
+1. It meets the acceptance criteria of its task or requirement (docs/requirements.md).
+2. New or changed behavior has a test, or the pull request explains why it cannot be tested in EditMode.
+3. All tests pass locally and in CI.
+4. A teammate other than the author has approved it.
+5. README.md, docs/design.md, docs/requirements.md, or docs/risks.md are updated if the change affects setup, behavior, design, or risk.
+6. No secrets, large binaries, or build output are committed.
+
+How each item is enforced today:
+
+| Check | Enforcement | Owner | Status |
 |---|---|---|---|
-| Tests | Automated test suite | Swathi| Sprint 2 |
-| Code review | GitHub pull request approval | Shreya | Sprint 2 |
-| Documentation | Pull request checklist | Bryden | Sprint 2 |
-| Linting | Linter and CI job | Swathi | Sprint 2 |
-| Security | Secret-scanning check | Shreya | Sprint 2 |
-| CI | GitHub Actions workflow | Bryden | Sprint 2 |
+| Tests pass | Required CI check **Unity Edit Mode Tests** in branch protection | Swathi Pappoppula | In place |
+| Android build | **Unity Android Build** CI job (not a required check) | Bryden Takayama | In place |
+| Review | Branch protection: 1 approval; CODEOWNERS on settings, packages, CI | Shreya Suresh | In place (code-owner review requested, not yet required) |
+| Documentation | Reviewer checks item 5 | Bryden Takayama | Manual |
+| Linting / formatting | None yet | Swathi Pappoppula | Not in place |
+| Secrets | GitHub secret scanning (enabled Dec 7, 2026) alerts on committed secrets; `.gitignore` excludes Unity license files and `.env`. Push protection is not enabled yet | Shreya Suresh | In place (alerts only) |
 
-Once implemented, the team will update this table with the actual test files, configuration files, or CI jobs that enforce each check.
+## 6. Where Other Work Lives
 
-## Contribution Norm
+| Work | Where |
+|---|---|
+| Code, tests, CI, and the living docs (requirements, design, risks, README, CONTRIBUTING, AGENTS.md) | This repository, through pull requests |
+| Tasks and bugs | GitHub Issues in this repository, each with an owner |
+| Raw captures and full-density PLYs, large models (e.g. `pine_forest`, tree FBXs) | Team Google Drive |
+| Team charter, sprint notes, retrospectives, Definition of Shipped | The team's shared folder |
+| Partner deliverables and project documents | The partner's handoff document |
 
-Every student must own at least one piece of accepted work per sprint.
+**Contribution norm:** every student owns at least one piece of accepted work per sprint: a merged pull request, a closed issue with its outcome, or a reviewed document. Code counts only when it reaches `main` through a pull request under the student's own GitHub account. Each sprint note records the student's owned work with links, whose work they reviewed and one change they requested, and who chaired which decision. Formatting-only changes and bulk renames do not count.
 
-- **Where work lives:** Code and tests belong in the GitHub repository, tasks in GitHub Issues or the project board, and documentation or research in the repository or the team's approved system. Partner deliverables belong in the partner's system.
-- **What counts as accepted:** A pull request is approved and merged, an issue or ticket is closed with its outcome, or a document is reviewed and approved. Partner work must be accepted through the partner's process.
-- **Making contributions achievable:** Tasks should be small enough to complete within a sprint. Team members should pair when helpful and aim to review pull requests within two business days.
-- **Contribution evidence:** Each student records their owned work with a link or ID, whose work they reviewed and one specific change they requested, and their most consequential contribution and how the team knows it works. If no work was accepted, they must state that honestly.
-- **Decision leadership:** Each sprint, record who chaired a decision and what decision they drove to a conclusion. Every student must chair at least one decision per term.
+## 7. Getting Help
 
-Mechanical changes, such as formatting-only updates or bulk renames, do not count as accepted contribution evidence. Focus on meaningful work and explain what it accomplished and how its success was verified.
+- Project questions: the team's Microsoft Teams channel.
+- GitHub, CI, or repository access: the repository maintainer, Swathi Pappoppula.
+- Exposed secrets or security concerns: tell the AI Coordinator, Swathi Pappoppula, immediately, then rotate the secret.
+- Blockers that the team cannot resolve: the Project Manager, Shreya Suresh, then the instructor.
 
-## Pull Requests & Reviews
-
-Pull requests must describe the changes, reference the related task when applicable, and report testing performed. Reviewers should check correctness, readability, tests, documentation, and security. At least one teammate other than the author must approve before merging. Required CI checks must pass before merging.
-
-## CI/CD
-
-GitHub Actions (.github/workflows/blank.yml) runs on every pull request to main: the Unity Edit Mode Tests job runs all tests, then an Android (Meta Quest) APK is built and uploaded as a run artifact. The test check is required before merging. If it fails, open the PR’s Checks → Details link and read the first failing step in the log.
-
-## Security & Secrets
-
-Never commit passwords, API keys, credentials, or unauthorized confidential information. The team will establish secret and dependency scanning during Sprint 2.
-Report exposed secrets or security concerns to the AI Coordinator (Swathi Pappoppula) immediately
-
-## Documentation Expectations
-
-Update `README.md` and relevant project documentation when setup instructions, features, or technical decisions change. Keep comments clear and document important assumptions.
-
-## Support & Contact
-
-Ask project questions through Microsoft Teams. Contact the repository maintainer for GitHub questions and the Project Manager or instructor for unresolved blockers.
-
-**Repository maintainer:** Swathi Pappoppula
-
-**Project Manager:** Shreya Suresh
-
-**AI Coordinator:** Swathi Pappoppula 
-
-**Quality Owner:** Bryden Takayama
+| Role | Person |
+|---|---|
+| Repository maintainer | Swathi Pappoppula |
+| Project Manager | Shreya Suresh |
+| AI Coordinator | Swathi Pappoppula |
+| Quality Owner | Bryden Takayama |
