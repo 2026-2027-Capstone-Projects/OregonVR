@@ -34,10 +34,11 @@ Acceptance Criteria:
 - Clicking a model triggers its click handler (verified in CI by the test `ModelClickListener_LogsMessage`).
 
 ## Non-Functional Requirements
-- The experience runs on the team's selected VR headset.
-- The Unity project can be reproduced from a clean clone by following README.md.
-- Navigation is comfortable and does not cause motion sickness in test users.
-- Rendering stays at the headset's target frame rate in the test scene.
+- **NFR1 Performance:** the garden scene holds at least 72 fps on a Meta Quest 3 during a fixed 60-second walk, measured with OVR Metrics Tool.
+- **NFR2 Splat budget:** the whole scene stays at or below 400,000 Gaussians (about 80,000 per plant in a five-plant scene).
+- **NFR3 Reproducible setup:** a new teammate reaches a running project from a clean clone using only README.md.
+- **NFR4 Comfort:** navigation does not cause motion sickness in test users (no test user reports discomfort in a 5-minute session).
+- **NFR5 Target device:** the experience runs as a standalone app on a Meta Quest (no PC tether).
 
 ## Constraints
 These are limits the team did not choose:
@@ -48,6 +49,9 @@ These are limits the team did not choose:
 - **Schedule:** a working walking skeleton is due by Fall Week 10, and the project ends with the academic year.
 - **Confidentiality:** captured garden photos, video, and 3D assets, as well as partner meeting content, may not be uploaded to AI tools or shared publicly without partner approval.
 - **Site access:** capture is limited to the times and areas the Oregon Garden permits.
+- **Team hardware:** most of the team uses Apple Silicon Macs with no NVIDIA GPU, which rules out CUDA-only reconstruction tools, and Meta Quest Link (PC VR) is not available on macOS.
+- **Scope set by the project brief:** the team uses existing Gaussian splatting tools; developing a new splatting algorithm is out of scope.
+- **Tool licensing:** Scaniverse output is licensed for personal, non-commercial use; commercial use by the partner would require Niantic's Business Terms or a different tool.
 
 ## Success Metrics
 - A user outside the team can launch the garden environment on the intended headset.
@@ -59,7 +63,12 @@ These are limits the team did not choose:
 - Supporting every available VR headset.
 - Real-time reconstruction of entire gardens.
 
+## Decisions Since Repo Checkpoint 1
+- **Target headset:** standalone Meta Quest (see docs/design.md §5.2); partner agreement pending (docs/risks.md P1).
+- **Reconstruction tool:** Scaniverse capture, decimated with splat-transform, imported with the Unity Gaussian Splatting package (docs/rfc-capture-reconstruction-tool.md; accepted, pending verification).
+
 ## Open Questions
-- Which headset will be the primary target?
-- Which Gaussian Splatting package will be used?
+- What per-plant Gaussian count keeps enough visual detail while holding 72 fps with several plants? (RFC verification checks 4 and 6)
+- Teleport or smooth locomotion?
 - Which area of the garden will be reconstructed first?
+- Does the partner plan any commercial use of the garden (affects the Scaniverse license)?
