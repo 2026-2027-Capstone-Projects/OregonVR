@@ -96,7 +96,7 @@ How each item is enforced today:
 | Review | Branch protection: 1 approval; CODEOWNERS on settings, packages, CI | Shreya Suresh | In place (code-owner review requested, not yet required) |
 | Documentation | Reviewer checks item 5 | Bryden Takayama | Manual |
 | Linting / formatting | None yet | Swathi Pappoppula | Not in place |
-| Secrets | `.gitignore` for license files and `.env`; GitHub secret scanning is not enabled yet | Shreya Suresh | Partial |
+| Secrets | GitHub secret scanning (enabled Dec 7, 2026) alerts on committed secrets; `.gitignore` excludes Unity license files and `.env`. Push protection is not enabled yet | Shreya Suresh | In place (alerts only) |
 
 ## 6. Where Other Work Lives
 
