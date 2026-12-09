@@ -56,4 +56,4 @@ Within each level, risks are listed in priority order (most urgent first).
 
 **Where changes are exercised before users see them.** CI runs the tests and builds the Android APK on every pull request; the APK is downloadable from each run's artifacts. The build is occasionally killed at startup and retried (R18). Per-person prototypes live in separate `Assets/<Name>Prototype/` folders so they can be tried without changing the main scene. No headset is available yet, so on-device testing has not started (P2). Owner: Bryden Takayama.
 
-**Rollback.** A bad change on `main` is undone with `git revert` through a new pull request; `main` is never force-pushed. Releases will be tagged GitHub Releases so testers can reinstall the previous build; no release exists yet (issue #6). Owner: Bryden Takayama.
+**Rollback.** A bad change on `main` is undone with `git revert` through a new pull request; `main` is never force-pushed. Releases are tagged GitHub Releases built from `main` so testers can reinstall the previous build; the first is the v0.1.0 pre-release (Dec 8, 2026). Owner: Bryden Takayama.
