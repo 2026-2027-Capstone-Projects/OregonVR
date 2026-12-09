@@ -29,7 +29,7 @@ flowchart TD
     I --> J["GitHub Release (APK) → Meta Quest"]
 ```
 
-Steps A–C are done by hand and are not in the repository. D–H exist in the prototypes. I runs on every pull request. J (a release installed on a Quest) has not happened yet.
+Steps A–C are done by hand and are not in the repository. D–H exist in the prototypes. I runs on every pull request. J has started: the v0.1.0 pre-release (Dec 8, 2026) carries the CI APK, but it is not VR-enabled yet and has not been installed on a headset.
 
 ### Component Responsibilities
 
@@ -58,7 +58,7 @@ Steps A–C are done by hand and are not in the repository. D–H exist in the p
 | Testing | Unity Test Framework (NUnit), EditMode |
 | CI | GitHub Actions with GameCI (`unity-test-runner`, `unity-builder`) |
 | Target device | Standalone Meta Quest (Android, ARM64, IL2CPP) |
-| Distribution | GitHub Releases (planned; no release yet) |
+| Distribution | GitHub Releases (v0.1.0 pre-release, Dec 8, 2026) |
 
 ## 4. Interfaces and Data
 
@@ -124,12 +124,12 @@ PR #2 (`test/ci-red`) deliberately broke `HandleClick()`, and CI failed as expec
 
 **Current state (Dec 8, 2026):** not yet deployed. Tracked in issue #6 (owner: Bryden Takayama, due Jan 15, 2027).
 
-- CI builds an Android APK from every commit, but it has never been installed on a headset, and there is no GitHub Release yet.
+- CI builds an Android APK from every commit. The v0.1.0 pre-release (Dec 8, 2026, built from commit `93d2a7d`) attaches that APK, but it has never been installed on a headset.
 - The XR packages are installed, but OpenXR is not yet enabled as the Android XR loader (no `Assets/XR/` settings), and the APK's build scene is `GetStarted_Scene`, which has no XR rig. The current APK would therefore open as a flat 2D app on a Quest.
-- The Gaussian Splatting package is installed but no decimated splat is in a scene yet, and the package is pulled from GitHub without a pinned version (docs/risks.md R17).
+- The Gaussian Splatting package is installed but no decimated splat is in a scene yet. The package comes from GitHub and is pinned to one commit in `Packages/packages-lock.json` (docs/risks.md R17).
 - `OregonForest.unity` uses prefabs that are not committed (XR Origin rig, XR Interaction Simulator, `pine_forest`); see README.md.
 
-**Release and rollback:** each release will be a tagged GitHub Release built from `main`, with the CI APK attached. If a release is broken, testers reinstall the previous release's APK, and the fix lands on `main` through a reverted or corrected pull request. `main` is never force-pushed.
+**Release and rollback:** each release is a tagged GitHub Release built from `main`, with the CI APK attached. If a release is broken, testers reinstall the previous release's APK, and the fix lands on `main` through a reverted or corrected pull request. `main` is never force-pushed.
 
 ## 6. Architectural Decisions
 
